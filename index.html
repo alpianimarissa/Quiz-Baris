@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Barisan Aritmetika & Geometri - 30 Level</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for Math Formatting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .node-glow {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(99, 102, 241, 0.7); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center font-black text-xl text-white shadow-md shadow-indigo-200">
+                    🎯
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">Petualangan Barisan Matematika</h1>
+                    <p class="text-xs text-indigo-600 font-semibold">30 Level • Aritmetika & Geometri</p>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="flex items-center gap-3 sm:gap-6 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-200">
+                <div class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-amber-600">
+                    <span>⭐</span>
+                    <span id="stat-stars">0 / 90</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-indigo-600">
+                    <span>🏆</span>
+                    <span id="stat-score">0 Pts</span>
+                </div>
+                <button onclick="confirmResetProgress()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1 rounded-lg transition font-medium" title="Reset Kemajuan">
+                    🔄 Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- VIEW 1: PETA NAVIGASI LEVEL (MAP VIEW) -->
+        <section id="view-map" class="space-y-8">
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 text-center relative overflow-hidden shadow-sm">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-50 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-purple-50 rounded-full blur-2xl"></div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2 relative z-10">Peta Petualangan Level 🗺️</h2>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto relative z-10">
+                    Selesaikan tiap level untuk membuka tantangan berikutnya! Jawab benar pada percobaan pertama untuk mendapatkan 3 bintang penuh.
+                </p>
+
+                <!-- Progress Bar -->
+                <div class="mt-5 max-w-md mx-auto relative z-10">
+                    <div class="flex justify-between text-xs text-slate-600 font-semibold mb-1">
+                        <span>Kemajuan Petualangan</span>
+                        <span id="progress-percent" class="text-indigo-600">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden border border-slate-300">
+                        <div id="progress-bar-fill" class="bg-gradient-to-r from-indigo-500 to-purple-600 h-full w-0 transition-all duration-500"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chapters / Map Nodes Grid -->
+            <div id="map-chapters-container" class="space-y-8">
+                <!-- Chapters injected dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: TAMPILAN SOAL & PEMBAHASAN (LEVEL PLAY VIEW) -->
+        <section id="view-level" class="hidden space-y-6">
+            <!-- Level Header Card -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button onclick="returnToMap()" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition flex items-center justify-center font-medium text-xs sm:text-sm" title="Kembali ke Peta">
+                        ← Peta Level
+                    </button>
+                    <div>
+                        <span id="level-chapter-tag" class="text-[11px] font-bold text-indigo-600 uppercase tracking-wider block">Bab 1</span>
+                        <h2 id="level-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Level 1: Judul Level</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="level-badge" class="px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full text-xs font-bold">
+                        Aritmetika
+                    </span>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+                <div>
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">Pertanyaan:</span>
+                    <div id="question-text" class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+                        <!-- Question Text -->
+                    </div>
+                </div>
+
+                <!-- Multiple Choice Options -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Options injected dynamically -->
+                </div>
+
+                <!-- Feedback & Explanation Box (Pembahasan) -->
+                <div id="explanation-box" class="hidden rounded-2xl p-5 border space-y-3 transition-all duration-300">
+                    <div id="explanation-header" class="font-bold text-base flex items-center gap-2">
+                        <!-- Dynamic Status -->
+                    </div>
+                    <div id="explanation-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                        <!-- Dynamic Pembahasan Step-by-Step -->
+                    </div>
+                    <div id="action-btn-container" class="pt-2 flex justify-end">
+                        <button id="btn-next-level" onclick="completeLevelAndReturn()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md shadow-emerald-200 transition flex items-center gap-2">
+                            <span>Lanjut & Buka Level Berikutnya</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Konfirmasi Reset -->
+    <div id="modal-reset" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl p-6 max-w-sm w-full shadow-xl text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 text-2xl flex items-center justify-center mx-auto border border-rose-200">
+                ⚠️
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Reset Seluruh Kemajuan?</h3>
+            <p class="text-xs text-slate-600">Tindakan ini akan menghapus semua level yang sudah terbuka, bintang, dan skor dari memori browser Anda.</p>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 transition">Batal</button>
+                <button onclick="executeResetProgress()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-xs hover:bg-rose-700 transition">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Game Logic -->
+    <script>
+        // DATA 30 LEVEL SOAL & PEMBAHASAN
+        const chaptersData = [
+            {
+                chapterId: 1,
+                title: "Bab 1: Konsep Dasar & Beda Barisan Aritmetika",
+                range: "Level 1 - 5",
+                levels: [
+                    {
+                        id: 1,
+                        type: "Aritmetika",
+                        title: "Mencari Beda ($b$)",
+                        q: "Diketahui barisan aritmetika: $3, 7, 11, 15, \\dots$. Berapakah nilai beda ($b$) dari barisan tersebut?",
+                        options: ["b = 3", "b = 4", "b = 5", "b = 7"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Beda ($b$) pada barisan aritmetika diperoleh dari selisih dua suku yang berurutan:<br>$$b = U_2 - U_1$$<br>$$b = 7 - 3 = 4$$<br>Jadi, beda barisan tersebut adalah <b>4</b>."
+                    },
+                    {
+                        id: 2,
+                        type: "Aritmetika",
+                        title: "Suku Pertama ($a$) & Beda Negatif",
+                        q: "Diketahui barisan: $25, 20, 15, 10, \\dots$. Manakah pasangan suku pertama ($a$) dan beda ($b$) yang benar?",
+                        options: ["a = 25 dan b = 5", "a = 25 dan b = -5", "a = 20 dan b = -5", "a = 25 dan b = -10"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>1. Suku pertama ($a$) adalah nilai suku paling awal: $a = U_1 = 25$.<br>2. Beda ($b$) = $U_2 - U_1 = 20 - 25 = -5$.<br>Jadi, $a = 25$ dan $b = -5$."
+                    },
+                    {
+                        id: 3,
+                        type: "Aritmetika",
+                        title: "Menghitung Suku Ke-4",
+                        q: "Suatu barisan aritmetika memiliki suku pertama $a = 5$ dan beda $b = 4$. Berapakah suku ke-4 ($U_4$) barisan tersebut?",
+                        options: ["13", "15", "17", "20"],
+                        correct: 2,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Gunakan rumus $U_n = a + (n - 1)b$:<br>$$U_4 = 5 + (4 - 1) \\cdot 4$$<br>$$U_4 = 5 + 3(4) = 5 + 12 = 17$$<br>Jadi, suku ke-4 adalah <b>17</b>."
+                    },
+                    {
+                        id: 4,
+                        type: "Aritmetika",
+                        title: "Identifikasi Pola Aritmetika",
+                        q: "Manakah di antara pola bilangan berikut yang merupakan barisan aritmetika?",
+                        options: ["1, 2, 4, 8, 16...", "2, 6, 10, 14, 18...", "3, 9, 27, 81...", "5, 10, 20, 40..."],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Barisan aritmetika harus memiliki selisih/beda yang tetap.<br>Pada pilihan $2, 6, 10, 14, 18...$, selisih tiap suku selalu bertambah $+4$ konstan ($6-2=4, 10-6=4, \\dots$). Pilihan lainnya merupakan barisan geometri."
+                    },
+                    {
+                        id: 5,
+                        type: "Aritmetika",
+                        title: "Beda dari Suku Berurutan",
+                        q: "Jika suku pertama suatu barisan aritmetika adalah $U_1 = 12$ dan suku kedua $U_2 = 18$, maka beda ($b$) barisan tersebut adalah...",
+                        options: ["b = 4", "b = 6", "b = 8", "b = 12"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>$$b = U_2 - U_1 = 18 - 12 = 6$$<br>Jadi, bedanya adalah <b>6</b>."
+                    }
+                ]
+            },
+            {
+                chapterId: 2,
+                title: "Bab 2: Konsep Dasar & Rasio Barisan Geometri",
+                range: "Level 6 - 10",
+                levels: [
+                    {
+                        id: 6,
+                        type: "Geometri",
+                        title: "Mencari Rasio ($r$)",
+                        q: "Diketahui barisan geometri: $2, 6, 18, 54, \\dots$. Berapakah nilai rasio ($r$) barisan tersebut?",
+                        options: ["r = 2", "r = 3", "r = 4", "r = 6"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Rasio ($r$) pada barisan geometri diperoleh dari pembagian dua suku berurutan:<br>$$r = \\frac{U_2}{U_1} = \\frac{6}{2} = 3$$<br>Jadi, rasio barisan tersebut adalah <b>3</b>."
+                    },
+                    {
+                        id: 7,
+                        type: "Geometri",
+                        title: "Rasio Pecahan ($r < 1$)",
+                        q: "Diketahui barisan geometri: $80, 40, 20, 10, \\dots$. Nilai $a$ dan $r$ berturut-turut adalah...",
+                        options: ["a = 80 dan r = 2", "a = 80 dan r = 1/2", "a = 40 dan r = 1/2", "a = 80 dan r = -2"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>1. Suku awal $a = U_1 = 80$.<br>2. Rasio $r = \\frac{U_2}{U_1} = \\frac{40}{80} = \\frac{1}{2}$.<br>Jadi, $a = 80$ dan $r = \\frac{1}{2}$."
+                    },
+                    {
+                        id: 8,
+                        type: "Geometri",
+                        title: "Menghitung Suku Ke-4 Geometri",
+                        q: "Barisan geometri memiliki $a = 3$ dan rasio $r = 2$. Nilai dari suku ke-4 ($U_4$) adalah...",
+                        options: ["18", "24", "32", "48"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Gunakan rumus $U_n = a \\cdot r^{n-1}$:<br>$$U_4 = 3 \\cdot 2^{4-1} = 3 \\cdot 2^3 = 3 \\cdot 8 = 24$$<br>Jadi, suku ke-4 adalah <b>24</b>."
+                    },
+                    {
+                        id: 9,
+                        type: "Geometri",
+                        title: "Identifikasi Pola Geometri",
+                        q: "Manakah di antara barisan berikut yang merupakan barisan geometri?",
+                        options: ["4, 8, 12, 16...", "3, 9, 27, 81...", "10, 15, 20, 25...", "100, 90, 80, 70..."],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Barisan geometri menggunakan perkalian rasio konstan.<br>Pada barisan $3, 9, 27, 81...$, setiap suku dikalikan $3$ ($r=3$)."
+                    },
+                    {
+                        id: 10,
+                        type: "Geometri",
+                        title: "Mencari Rasio dari $U_1$ dan $U_2$",
+                        q: "Jika $U_1 = 5$ dan $U_2 = 20$ pada barisan geometri, berapakah rasionya?",
+                        options: ["r = 2", "r = 3", "r = 4", "r = 5"],
+                        correct: 2,
+                        explanation: "<b>Langkah Pembahasan:</b><br>$$r = \\frac{U_2}{U_1} = \\frac{20}{5} = 4$$<br>Jadi, rasionya adalah <b>4</b>."
+                    }
+                ]
+            },
+            {
+                chapterId: 3,
+                title: "Bab 3: Rumus Suku Ke-n ($U_n$) Barisan Aritmetika",
+                range: "Level 11 - 15",
+                levels: [
+                    {
+                        id: 11,
+                        type: "Aritmetika",
+                        title: "Menentukan $U_{15}$",
+                        q: "Diketahui barisan aritmetika: $5, 9, 13, 17, \\dots$. Berapakah suku ke-15 ($U_{15}$)?",
+                        options: ["57", "61", "65", "69"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Diketahui $a = 5$ dan $b = 9 - 5 = 4$.<br>$$U_{15} = a + (15 - 1)b = 5 + 14(4) = 5 + 56 = 61$$<br>Jadi, $U_{15} = 61$."
+                    },
+                    {
+                        id: 12,
+                        type: "Aritmetika",
+                        title: "Suku Ke-n Barisan Menurun",
+                        q: "Diketahui barisan: $100, 93, 86, 79, \\dots$. Suku ke-20 ($U_{20}$) dari barisan tersebut adalah...",
+                        options: ["-33", "-26", "-39", "-40"],
+                        correct: 0,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Diketahui $a = 100$ dan $b = 93 - 100 = -7$.<br>$$U_{20} = 100 + (20 - 1)(-7) = 100 + 19(-7) = 100 - 133 = -33$$"
+                    },
+                    {
+                        id: 13,
+                        type: "Aritmetika",
+                        title: "Formulasi Rumus $U_n$",
+                        q: "Rumus suku ke-$n$ dari barisan aritmetika $2, 5, 8, 11, \\dots$ adalah...",
+                        options: ["U_n = 3n - 1", "U_n = 3n + 1", "U_n = 2n + 1", "U_n = 3n - 2"],
+                        correct: 0,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Diketahui $a = 2$ dan $b = 3$.<br>$$U_n = a + (n-1)b = 2 + (n-1)3 = 2 + 3n - 3 = 3n - 1$$"
+                    },
+                    {
+                        id: 14,
+                        type: "Aritmetika",
+                        title: "Mencari Beda dari Dua Suku Acak",
+                        q: "Suatu barisan aritmetika memiliki $U_3 = 11$ dan $U_7 = 23$. Berapakah nilai beda ($b$)?",
+                        options: ["b = 2", "b = 3", "b = 4", "b = 5"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Selisih indeks: $7 - 3 = 4b$.<br>$$U_7 - U_3 = 4b \\implies 23 - 11 = 4b \\implies 12 = 4b \\implies b = 3$$"
+                    },
+                    {
+                        id: 15,
+                        type: "Aritmetika",
+                        title: "Mencari Suku Pertama ($a$) dari $U_3$ dan $b$",
+                        q: "Dari soal Level 14 ($U_3 = 11$ dan $b = 3$), berapakah suku pertama ($a$)?",
+                        options: ["a = 3", "a = 5", "a = 7", "a = 8"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>$$U_3 = a + 2b = 11 \\implies a + 2(3) = 11 \\implies a + 6 = 11 \\implies a = 5$$"
+                    }
+                ]
+            },
+            {
+                chapterId: 4,
+                title: "Bab 4: Rumus Suku Ke-n ($U_n$) Barisan Geometri",
+                range: "Level 16 - 20",
+                levels: [
+                    {
+                        id: 16,
+                        type: "Geometri",
+                        title: "Menentukan $U_6$ Geometri",
+                        q: "Diketahui barisan geometri: $3, 6, 12, 24, \\dots$. Nilai dari $U_6$ adalah...",
+                        options: ["48", "72", "96", "192"],
+                        correct: 2,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Diketahui $a = 3$ dan $r = 2$.<br>$$U_6 = a \\cdot r^{6-1} = 3 \\cdot 2^5 = 3 \\cdot 32 = 96$$"
+                    },
+                    {
+                        id: 17,
+                        type: "Geometri",
+                        title: "Suku Ke-5 Rasio Pecahan",
+                        q: "Suku ke-5 ($U_5$) dari barisan geometri $162, 54, 18, 6, \\dots$ adalah...",
+                        options: ["2", "3", "1", "1/3"],
+                        correct: 0,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Diketahui $a = 162$ dan $r = \\frac{54}{162} = \\frac{1}{3}$.<br>$$U_5 = 162 \\cdot \\left(\\frac{1}{3}\\right)^{4} = 162 \\cdot \\frac{1}{81} = 2$$"
+                    },
+                    {
+                        id: 18,
+                        type: "Geometri",
+                        title: "Mencari Rasio dari $U_1$ dan $U_3$",
+                        q: "Suatu barisan geometri memiliki $U_1 = 4$ dan $U_3 = 36$. Jika $r > 0$, berapakah nilai $r$?",
+                        options: ["r = 2", "r = 3", "r = 4", "r = 9"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>$$U_3 = a \\cdot r^2 \\implies 36 = 4 \\cdot r^2 \\implies r^2 = 9 \\implies r = 3$$"
+                    },
+                    {
+                        id: 19,
+                        type: "Geometri",
+                        title: "Formulasi Rumus $U_n$ Geometri",
+                        q: "Rumus suku ke-$n$ dari barisan $5, 10, 20, 40, \\dots$ adalah...",
+                        options: ["U_n = 5 \\cdot 2^n", "U_n = 5 \\cdot 2^{n-1}", "U_n = 2 \\cdot 5^{n-1}", "U_n = 10^{n-1}"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Diketahui $a = 5$ dan $r = 2$.<br>Rumus $U_n = a \\cdot r^{n-1} = 5 \\cdot 2^{n-1}$."
+                    },
+                    {
+                        id: 20,
+                        type: "Geometri",
+                        title: "Barisan Geometri Tanda Berselang-Seling",
+                        q: "Diketahui barisan geometri: $2, -4, 8, -16, \\dots$. Suku ke-8 ($U_8$) dari barisan ini adalah...",
+                        options: ["256", "-256", "128", "-128"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Diketahui $a = 2$ dan $r = \\frac{-4}{2} = -2$.<br>$$U_8 = 2 \\cdot (-2)^{7} = 2 \\cdot (-128) = -256$$"
+                    }
+                ]
+            },
+            {
+                chapterId: 5,
+                title: "Bab 5: Suku Tengah & Banyaknya Suku ($n$)",
+                range: "Level 21 - 25",
+                levels: [
+                    {
+                        id: 21,
+                        type: "Aritmetika",
+                        title: "Mencari Banyak Suku ($n$)",
+                        q: "Banyaknya suku ($n$) pada barisan aritmetika $4, 8, 12, \\dots, 68$ adalah...",
+                        options: ["15", "16", "17", "18"],
+                        correct: 2,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Diketahui $a = 4$, $b = 4$, $U_n = 68$.<br>$$U_n = a + (n-1)b \\implies 68 = 4 + (n-1)4 \\implies 68 = 4n \\implies n = 17$$"
+                    },
+                    {
+                        id: 22,
+                        type: "Geometri",
+                        title: "Banyak Suku Barisan Geometri",
+                        q: "Banyaknya suku pada barisan geometri $3, 6, 12, \\dots, 192$ adalah...",
+                        options: ["n = 5", "n = 6", "n = 7", "n = 8"],
+                        correct: 2,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Diketahui $a = 3$, $r = 2$, $U_n = 192$.<br>$$3 \\cdot 2^{n-1} = 192 \\implies 2^{n-1} = 64 = 2^6 \\implies n-1 = 6 \\implies n = 7$$"
+                    },
+                    {
+                        id: 23,
+                        type: "Aritmetika",
+                        title: "Suku Tengah ($U_t$)",
+                        q: "Diketahui barisan aritmetika: $2, 8, 14, \\dots, 62$. Nilai suku tengah ($U_t$) barisan tersebut adalah...",
+                        options: ["28", "32", "34", "36"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Rumus Suku Tengah Aritmetika: $$U_t = \\frac{a + U_n}{2} = \\frac{2 + 62}{2} = \\frac{64}{2} = 32$$"
+                    },
+                    {
+                        id: 24,
+                        type: "Aritmetika",
+                        title: "Posisi Suku Tengah",
+                        q: "Diketahui barisan aritmetika: $5, 9, 13, \\dots, 37$. Suku tengah ($U_t$) berada pada suku ke-berapakah ($t$)?",
+                        options: ["t = 4", "t = 5", "t = 6", "t = 9"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>1. Cari $n$: $37 = 5 + (n-1)4 \\implies 32 = (n-1)4 \\implies n = 9$.<br>2. Posisi $t = \\frac{n+1}{2} = \\frac{9+1}{2} = 5$."
+                    },
+                    {
+                        id: 25,
+                        type: "Aritmetika",
+                        title: "Prediksi Suku Lanjutan dari $U_5$ dan $U_{10}$",
+                        q: "Suatu barisan aritmetika memiliki $U_5 = 21$ dan $U_{10} = 41$. Nilai dari $U_{15}$ adalah...",
+                        options: ["51", "56", "61", "66"],
+                        correct: 2,
+                        explanation: "<b>Langkah Pembahasan:</b><br>1. Beda: $5b = U_{10} - U_5 = 41 - 21 = 20 \\implies b = 4$.<br>2. $U_{15} = U_{10} + 5b = 41 + 5(4) = 41 + 20 = 61$."
+                    }
+                ]
+            },
+            {
+                chapterId: 6,
+                title: "Bab 6: Tantangan Soal Cerita Dunia Nyata",
+                range: "Level 26 - 30",
+                levels: [
+                    {
+                        id: 26,
+                        type: "Aritmetika",
+                        title: "Aplikasi Kenaikan Gaji",
+                        q: "Gaji seorang karyawan pada tahun pertama adalah Rp3.000.000. Setiap tahun gajinya naik sebesar Rp250.000. Berapakah gajinya pada tahun ke-6?",
+                        options: ["Rp4.000.000", "Rp4.250.000", "Rp4.500.000", "Rp4.750.000"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Ini adalah barisan aritmetika dengan $a = 3.000.000$ dan $b = 250.000$.<br>$$U_6 = a + 5b = 3.000.000 + 5(250.000) = 3.000.000 + 1.250.000 = \\text{Rp}4.250.000$$"
+                    },
+                    {
+                        id: 27,
+                        type: "Geometri",
+                        title: "Aplikasi Pembelahan Amuba",
+                        q: "Sebuah amuba membelah diri menjadi 2 setiap 20 menit. Jika mula-mula terdapat 15 amuba, berapa jumlah amuba setelah 2 jam (120 menit)?",
+                        options: ["480", "720", "960", "1.920"],
+                        correct: 2,
+                        explanation: "<b>Langkah Pembahasan:</b><br>1. Frekuensi pembelahan = $\\frac{120}{20} = 6$ kali.<br>2. Jumlah amuba = $a \\cdot r^n = 15 \\cdot 2^6 = 15 \\cdot 64 = 960$ amuba."
+                    },
+                    {
+                        id: 28,
+                        type: "Geometri",
+                        title: "Aplikasi Pantulan Bola",
+                        q: "Sebuah bola dijatuhkan dari ketinggian 27 meter dan memantul kembali dengan tinggi $\\frac{2}{3}$ dari tinggi sebelumnya. Berapakah tinggi bola pada pantulan ke-3?",
+                        options: ["18 meter", "12 meter", "8 meter", "6 meter"],
+                        correct: 2,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Pantulan ke-1 = $27 \\cdot \\frac{2}{3} = 18$ m.<br>Pantulan ke-2 = $18 \\cdot \\frac{2}{3} = 12$ m.<br>Pantulan ke-3 = $12 \\cdot \\frac{2}{3} = 8$ m."
+                    },
+                    {
+                        id: 29,
+                        type: "Aritmetika",
+                        title: "Aplikasi Susunan Kursi Gedung",
+                        q: "Gedung pertunjukan memiliki 10 baris kursi. Baris pertama berisi 15 kursi, baris kedua 18 kursi, dan seterusnya bertambah 3 kursi. Jumlah kursi di baris terakhir (ke-10) adalah...",
+                        options: ["39 kursi", "42 kursi", "45 kursi", "48 kursi"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Barisan aritmetika dengan $a = 15$ dan $b = 3$.<br>$$U_{10} = a + 9b = 15 + 9(3) = 15 + 27 = 42\\text{ kursi}$$"
+                    },
+                    {
+                        id: 30,
+                        type: "Geometri",
+                        title: "Aplikasi Pertumbuhan Bakteri",
+                        q: "Jumlah awal bakteri adalah 100. Setiap 1 jam jumlahnya menjadi 3 kali lipat. Pada jam ke berapa jumlah bakteri menjadi 8.100?",
+                        options: ["Jam ke-3", "Jam ke-4", "Jam ke-5", "Jam ke-6"],
+                        correct: 1,
+                        explanation: "<b>Langkah Pembahasan:</b><br>Model pertumbuhan: $100 \\cdot 3^t = 8.100$.<br>$$3^t = \\frac{8.100}{100} = 81 = 3^4 \\implies t = 4\\text{ jam}$$"
+                    }
+                ]
+            }
+        ];
+
+        // LOCAL STORAGE KEY & STATE
+        const STORAGE_KEY = "math_sequence_quiz_progress_light_v1";
+        let gameState = {
+            unlockedLevel: 1,
+            completedLevels: {}, // { levelId: { stars: 3, score: 100 } }
+            totalStars: 0,
+            totalScore: 0
+        };
+
+        let currentActiveLevel = null;
+        let attemptsCount = 0;
+        let earnedStarsThisAttempt = 3;
+
+        // INITIALIZATION
+        window.onload = function() {
+            loadProgress();
+            renderMap();
+            updateHeaderStats();
+        };
+
+        // LOCAL STORAGE MANAGEMENT
+        function loadProgress() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    gameState = JSON.parse(saved);
+                } catch (e) {
+                    console.error("Gagal memuat save data", e);
+                }
+            }
+        }
+
+        function saveProgress() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+            updateHeaderStats();
+        }
+
+        function updateHeaderStats() {
+            let stars = 0;
+            let score = 0;
+            for (let lvlId in gameState.completedLevels) {
+                stars += gameState.completedLevels[lvlId].stars || 0;
+                score += gameState.completedLevels[lvlId].score || 0;
+            }
+            gameState.totalStars = stars;
+            gameState.totalScore = score;
+
+            document.getElementById('stat-stars').innerText = `${stars} / 90`;
+            document.getElementById('stat-score').innerText = `${score} Pts`;
+
+            const percent = Math.min(100, Math.round(((gameState.unlockedLevel - 1) / 30) * 100));
+            document.getElementById('progress-percent').innerText = `${percent}%`;
+            document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+        }
+
+        // MAP RENDERER
+        function renderMap() {
+            const container = document.getElementById('map-chapters-container');
+            container.innerHTML = chaptersData.map(ch => {
+                return `
+                    <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 gap-1">
+                            <h3 class="font-extrabold text-slate-900 text-base sm:text-lg">${ch.title}</h3>
+                            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full w-max">
+                                ${ch.range}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
+                            ${ch.levels.map(lvl => {
+                                const isUnlocked = lvl.id <= gameState.unlockedLevel;
+                                const isCompleted = !!gameState.completedLevels[lvl.id];
+                                const isCurrent = lvl.id === gameState.unlockedLevel;
+                                const stars = isCompleted ? gameState.completedLevels[lvl.id].stars : 0;
+
+                                let nodeBg = "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed";
+                                let statusIcon = "🔒";
+                                let starDisplay = "";
+
+                                if (isCompleted) {
+                                    nodeBg = "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100 cursor-pointer shadow-sm";
+                                    statusIcon = "✅";
+                                    starDisplay = "⭐".repeat(stars);
+                                } else if (isCurrent) {
+                                    nodeBg = "bg-indigo-600 border-indigo-500 text-white cursor-pointer node-glow shadow-md shadow-indigo-200";
+                                    statusIcon = "🎯";
+                                } else if (isUnlocked) {
+                                    nodeBg = "bg-white border-indigo-200 text-slate-700 hover:bg-indigo-50 cursor-pointer shadow-sm";
+                                    statusIcon = "🔓";
+                                }
+
+                                return `
+                                    <button onclick="${isUnlocked ? `openLevel(${lvl.id})` : ''}" ${!isUnlocked ? 'disabled' : ''} class="p-3.5 rounded-2xl border flex flex-col items-center justify-between text-center transition min-h-[100px] ${nodeBg}">
+                                        <div class="flex justify-between w-full items-center text-[10px] font-bold opacity-80 mb-1">
+                                            <span>LVL ${lvl.id}</span>
+                                            <span>${statusIcon}</span>
+                                        </div>
+                                        <span class="font-bold text-xs sm:text-sm line-clamp-1">${lvl.title}</span>
+                                        <div class="text-[10px] mt-1 text-amber-500 font-bold h-4">
+                                            ${starDisplay}
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ]
+                });
+            }
+        }
+
+        function findLevelData(id) {
+            for (let ch of chaptersData) {
+                for (let lvl of ch.levels) {
+                    if (lvl.id === id) return { level: lvl, chapter: ch };
+                }
+            }
+            return null;
+        }
+
+        // LEVEL PLAY VIEW LOGIC
+        function openLevel(levelId) {
+            const data = findLevelData(levelId);
+            if (!data) return;
+
+            currentActiveLevel = data.level;
+            attemptsCount = 0;
+            earnedStarsThisAttempt = 3;
+
+            // Update UI fields
+            document.getElementById('level-chapter-tag').innerText = data.chapter.title;
+            document.getElementById('level-title').innerText = `Level ${data.level.id}: ${data.level.title}`;
+            document.getElementById('level-badge').innerText = data.level.type;
+            document.getElementById('question-text').innerHTML = data.level.q;
+
+            // Render Options
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = data.level.options.map((opt, idx) => `
+                <button onclick="selectOption(${idx})" id="opt-btn-${idx}" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs sm:text-sm font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition flex items-center gap-3">
+                    <span id="opt-badge-${idx}" class="w-7 h-7 rounded-xl bg-white border border-slate-300 text-slate-600 font-bold flex items-center justify-center shrink-0">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            // Reset Explanation Box
+            const expBox = document.getElementById('explanation-box');
+            expBox.classList.add('hidden');
+
+            // Switch Views
+            document.getElementById('view-map').classList.add('hidden');
+            document.getElementById('view-level').classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (window.renderMathInElement) {
+                renderMathInElement(document.getElementById('view-level'), {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ]
+                });
+            }
+        }
+
+        function selectOption(index) {
+            if (!currentActiveLevel) return;
+
+            const isCorrect = index === currentActiveLevel.correct;
+            const selectedBtn = document.getElementById(`opt-btn-${index}`);
+
+            const expBox = document.getElementById('explanation-box');
+            const expHeader = document.getElementById('explanation-header');
+            const expText = document.getElementById('explanation-text');
+            const actionContainer = document.getElementById('action-btn-container');
+
+            if (isCorrect) {
+                // Determine stars based on attempt number
+                if (attemptsCount === 0) earnedStarsThisAttempt = 3;
+                else if (attemptsCount === 1) earnedStarsThisAttempt = 2;
+                else earnedStarsThisAttempt = 1;
+
+                // Highlight Correct Button in Emerald Green
+                selectedBtn.className = "p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-left text-xs sm:text-sm font-semibold text-emerald-900 transition flex items-center gap-3";
+                document.getElementById(`opt-badge-${index}`).className = "w-7 h-7 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0";
+
+                // Disable all option buttons
+                currentActiveLevel.options.forEach((_, idx) => {
+                    const btn = document.getElementById(`opt-btn-${idx}`);
+                    btn.disabled = true;
+                    btn.classList.add('cursor-default');
+                });
+
+                // Show Success Box + Full Explanation
+                expBox.className = "rounded-2xl p-5 border space-y-3 transition-all duration-300 bg-emerald-50 border-emerald-300 text-emerald-900";
+                expHeader.innerHTML = `<span class="text-emerald-700 font-extrabold flex items-center gap-2">🎉 Jawaban Benar! (+100 Pts • ${'⭐'.repeat(earnedStarsThisAttempt)})</span>`;
+                expText.innerHTML = currentActiveLevel.explanation;
+                actionContainer.classList.remove('hidden');
+
+                if (window.renderMathInElement) {
+                    renderMathInElement(expText, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false}
+                        ]
+                    });
+                }
+            } else {
+                // INCORRECT ANSWER LOGIC
+                attemptsCount++;
+                
+                // Highlight ONLY this clicked option as wrong in Rose Red and disable it
+                selectedBtn.className = "p-4 rounded-2xl bg-rose-50 border-2 border-rose-400 text-left text-xs sm:text-sm font-semibold text-rose-800 transition flex items-center gap-3 opacity-80 cursor-not-allowed";
+                selectedBtn.disabled = true;
+                document.getElementById(`opt-badge-${index}`).className = "w-7 h-7 rounded-xl bg-rose-600 text-white font-bold flex items-center justify-center shrink-0";
+
+                // Show warning message WITHOUT revealing the solution or correct choice
+                expBox.className = "rounded-2xl p-5 border space-y-2 transition-all duration-300 bg-rose-50 border-rose-300 text-rose-900";
+                expHeader.innerHTML = `<span class="text-rose-700 font-extrabold flex items-center gap-2">❌ Jawaban Belum Tepat!</span>`;
+                expText.innerHTML = `<p class="font-medium">Periksa kembali perhitunganmu dan coba pilih jawaban lain yang tersedia.</p>`;
+                
+                // Hide "Lanjut" button because level is not solved yet
+                actionContainer.classList.add('hidden');
+            }
+
+            expBox.classList.remove('hidden');
+        }
+
+        function completeLevelAndReturn() {
+            if (!currentActiveLevel) return;
+
+            const lvlId = currentActiveLevel.id;
+            
+            // Save completion status & high stars
+            const existingStars = gameState.completedLevels[lvlId] ? gameState.completedLevels[lvlId].stars : 0;
+            const finalStars = Math.max(existingStars, earnedStarsThisAttempt);
+
+            gameState.completedLevels[lvlId] = { stars: finalStars, score: 100 };
+
+            // Unlock next level
+            if (lvlId >= gameState.unlockedLevel && gameState.unlockedLevel < 30) {
+                gameState.unlockedLevel = lvlId + 1;
+            }
+
+            saveProgress();
+            returnToMap();
+        }
+
+        function returnToMap() {
+            document.getElementById('view-level').classList.add('hidden');
+            document.getElementById('view-map').classList.remove('hidden');
+            renderMap();
+            updateHeaderStats();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // RESET PROGRESS MODAL LOGIC
+        function confirmResetProgress() {
+            document.getElementById('modal-reset').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('modal-reset').classList.add('hidden');
+        }
+
+        function executeResetProgress() {
+            localStorage.removeItem(STORAGE_KEY);
+            gameState = {
+                unlockedLevel: 1,
+                completedLevels: {},
+                totalStars: 0,
+                totalScore: 0
+            };
+            closeResetModal();
+            returnToMap();
+        }
+    </script>
+</body>
+</html>
